@@ -20,8 +20,10 @@
     pager = less -FMRiX
     editor = vim
     ignorecase = false
+	excludesFile = ~/.gitignore_global
 [push]
     default = simple
+    autoSetupRemote = true
 [alias]
     dag = log --graph --format='format:%C(yellow)%h%C(reset) %C(blue)\"%an\" <%ae>%C(reset) %C(magenta)%cr%C(reset)%C(auto)%d%C(reset)%n%s' --date-order
     ls  = log --graph --pretty=format:'%C(yellow)%h%C(bold white red)%d%Creset %s %C(bold green)%cr %Creset%C(white)%an' --abbrev-commit --date=relative
@@ -33,8 +35,11 @@
     ce  = commit --amend --no-edit
     cf  = commit --fixup
 [merge]
-    tool = vimdiff
-    conflictstyle = zdiff3
+    tool = nvimdiff
+    conflictStyle = diff3
+[mergetool "nvimdiff"]
+    cmd = nvim -d $LOCAL $BASE $REMOTE $MERGED -c '$wincmd w' -c '$wincmd J'
+    trustExitCode = true
 [rerere]
     enabled = true
 [rebase]
@@ -43,3 +48,14 @@
     user = marcomagdy
 [include]
     path = ~/.gitconfig.local
+[init]
+    defaultBranch = master
+[diff]
+    algorithm = patience
+    tool = nvimdiff
+[diff "nvimdiff"]
+    cmd = nvim -d $LOCAL $REMOTE -c '$wincmd w' -c '$wincmd L'
+[stash]
+	showPatch = true
+[branch]
+	sort = -committerdate

@@ -6,7 +6,13 @@ local function select_line()
   vim.cmd("normal! ^v$")
 end
 
-vim.keymap.set("i", "jj", "<ESC>", { silent = true })
+-- jj also ends a multicursor session. Plain <Esc> keeps the cursors.
+vim.keymap.set(
+  "i",
+  "jj",
+  "<Esc><Cmd>call nvim_buf_clear_namespace(0, nvim_create_namespace('nvim.multicursor'), 0, -1)<CR>",
+  { silent = true, desc = "Escape and clear multicursors" }
+)
 vim.keymap.set({ "o", "x" }, "al", select_line, { desc = "around line" })
 vim.keymap.set("n", "<leader>h", "<cmd>noh<CR>", { silent = true, desc = "Hide highlight" })
 
@@ -33,3 +39,18 @@ vim.keymap.set("n", "<leader>fy", function()
   vim.fn.setreg("+", path)
   vim.notify("Copied " .. path)
 end, { desc = "Copy file's absolute path" })
+
+-- LazyVim takes <C-l> for window moves. Clear multicursors on <Esc> instead.
+vim.keymap.set("n", "<esc>", function()
+  vim.cmd("noh")
+  LazyVim.cmp.actions.snippet_stop()
+  vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+end, { desc = "Escape, clear hlsearch and multicursors" })
+
+-- which-key has no entry for the new builtins. Name them so the popup shows them.
+require("which-key").add({
+  { "Q", desc = "Toggle multicursor" },
+  { "gQ", desc = "Restore multicursors" },
+  { "]C", desc = "Next multicursor" },
+  { "[C", desc = "Prev multicursor" },
+})

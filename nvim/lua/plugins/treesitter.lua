@@ -35,4 +35,17 @@ return {
       },
     },
   },
+  {
+    "nvim-treesitter/nvim-treesitter-textobjects",
+    -- Free ]C and [C for Neovim's multicursor jumps.
+    -- ]c and [c go back to the builtin diff-change jumps.
+    -- A function, because merging an opts table cannot delete keys.
+    opts = function(_, opts)
+      local keys = opts.move.keys
+      keys.goto_next_start["]c"] = nil
+      keys.goto_next_end["]C"] = nil
+      keys.goto_previous_start["[c"] = nil
+      keys.goto_previous_end["[C"] = nil
+    end,
+  },
 }
